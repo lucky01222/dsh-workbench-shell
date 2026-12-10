@@ -1,4 +1,4 @@
-/* Official Web 0.1.7-rc.2: preserve native slot ownership, navigation and session state.
+/* Official Web 0.2.2-rc.3: preserve native slot ownership, navigation and session state.
    Suffix selectors are scoped to the native sidebar seat and this plugin's lifetime marker. */
 body[data-workbench-shell] [data-slot="sidebar"] > [class*="_root"] {
  position:relative; display:grid; grid-template-columns:56px minmax(0,1fr);
@@ -16,35 +16,173 @@ body[data-workbench-shell] [data-slot="sidebar"] [class*="_logoRow"] {
 body[data-workbench-shell] [data-slot="sidebar"] [class*="_brandIdentity"] { gap:24px; }
 body[data-workbench-shell] [data-slot="sidebar"] [class*="_brandMark"] { width:36px; justify-content:center; }
 body[data-workbench-shell] [data-slot="sidebar"] [class*="_brandName"] { font-size:15px; font-weight:600; letter-spacing:0; }
+/* rc.3 wraps _panelList and _regionArea inside _scrollRegion > _scrollArea.
+   Unbox both wrappers so the rail and session list participate directly in _root's Grid. */
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_scrollRegion"],
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_scrollArea"] {
+ display:contents!important; container-type:normal!important;
+}
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_scrollArea"]::before,
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_scrollArea"]::after {
+ display:none!important; content:none!important;
+}
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_scrollFade"] {
+ left:56px; right:0; bottom:0;
+}
 body[data-workbench-shell] [data-slot="sidebar"] [class*="_panelList"] {
- grid-column:1; grid-row:2 / 4; align-self:start; width:56px; margin:0; padding:4px 8px;
- box-sizing:border-box; gap:10px; opacity:1; animation:none; transition:none;
+ grid-column:1; grid-row:2 / 4; align-self:start; display:flex; flex-direction:column; align-items:center;
+ width:56px; min-height:0; max-height:100%; overflow-y:auto; overflow-x:hidden; scrollbar-width:none;
+ margin:0; padding:4px 8px; box-sizing:border-box; gap:10px; opacity:1; animation:none; transition:none;
+}
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_panelList"]::-webkit-scrollbar { display:none; }
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_panelEntry"] {
+ width:40px; height:40px; flex:none; margin:0; padding:0; border-inline:0; border-radius:12px;
+ align-items:center; justify-content:center;
+}
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_moreAnchor"] {
+ width:40px; flex:none; align-items:center;
 }
 body[data-workbench-shell] [data-slot="sidebar"] [class*="_panelRow"] {
- width:40px; min-height:40px; margin:0; padding:10px; gap:0; justify-content:center; border-radius:12px;
+ width:40px; height:40px; min-height:40px; margin:0; padding:0; border-inline:0; gap:0;
+ justify-content:center; align-items:center; border-radius:12px; background-clip:border-box;
 }
 body[data-workbench-shell] [data-slot="sidebar"] [class*="_panelGlyph"] svg { width:20px; height:20px; }
-body[data-workbench-shell] [data-slot="sidebar"] [class*="_panelTitle"] { display:none; }
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_panelTitle"],
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_panelUnpin"] { display:none!important; }
+/* rc.3 wraps _newSession and sidebar.session.action inside _newSessionRow. */
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_newSessionRow"] {
+ grid-column:2; grid-row:2; display:flex; align-items:center; gap:6px;
+ min-width:0; margin:0 12px 12px; padding:0;
+}
 body[data-workbench-shell] [data-slot="sidebar"] button[class*="_newSession"] {
- grid-column:2; grid-row:2; width:calc(100% - 24px); height:36px; min-height:36px;
- margin:0 12px 12px; border-radius:10px; padding:0 10px; flex:none;
+ flex:1 1 auto; width:auto; min-width:0; height:36px; min-height:36px;
+ margin:0; border-radius:10px; padding:0 10px;
+}
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_newSessionRow"] button[class*="_trigger"] {
+ width:36px; height:36px; min-width:36px; border-radius:10px; flex:none;
 }
 body[data-workbench-shell] [data-slot="sidebar"] [class*="_regionArea"] {
- grid-column:2; grid-row:3 / 5; min-width:0; min-height:0; padding:0 8px 8px; margin:0;
- box-sizing:border-box; overflow:hidden;
+ grid-column:2; grid-row:3 / 5; align-self:stretch; height:100%; min-width:0; min-height:0;
+ display:flex; flex-direction:column; padding:0 8px 8px; margin:0;
+ box-sizing:border-box; overflow:hidden; container-type:size;
 }
 body[data-workbench-shell] [data-slot="sidebar"] [class*="_footArea"] {
- grid-column:1; grid-row:4; align-self:end; width:56px; box-sizing:border-box;
- padding:10px 8px; margin:0; opacity:1; transition:none; animation:none;
+ grid-column:1; grid-row:4; align-self:end; display:flex; flex-direction:column; align-items:center;
+ width:56px; max-width:56px; box-sizing:border-box; padding:10px 8px; margin:0; opacity:1; transition:none; animation:none;
 }
-body[data-workbench-shell] [data-slot="sidebar.settings"] [class*="_triggerLabel"] { display:none; }
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_footArea"] [class*="_footerActions"] {
+ width:40px!important; max-width:40px!important; min-width:0; display:flex!important;
+ flex-direction:column!important; flex-wrap:nowrap!important; align-items:center!important; gap:4px!important;
+}
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_footArea"] [class*="_footerActions"]:has(button) {
+ margin-bottom:4px;
+}
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_footArea"] [class*="_settingsArea"] {
+ width:40px; max-width:40px; min-width:0; display:flex; flex-direction:column; align-items:center;
+}
+/* Universal narrow-rail constraint for official and third-party sidebar.footer.action entries,
+   keeping icons centered in 40x40 boxes and hiding secondary labels/metrics without clipping portalled/fixed panels. */
+body[data-workbench-shell] [data-slot="sidebar.footer.action"] > :not(.dwsf-foot, .dwsf-footRail, button, [data-cordis-panel], [role="dialog"], [role="menu"]) {
+ display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important;
+ width:40px!important; max-width:40px!important; min-width:0!important; height:auto!important;
+ margin:0!important; padding:0!important; box-sizing:border-box!important;
+}
+body[data-workbench-shell] [data-slot="sidebar.footer.action"] [class*="_footerButtons"] {
+ width:40px!important; max-width:40px!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:4px!important;
+}
+body[data-workbench-shell] [data-slot="sidebar.footer.action"] button:not(.dwsf-foot button, .dwsf-footRail button, [data-cordis-panel] button, [role="dialog"] button, [role="menu"] button) {
+ display:inline-flex!important; align-items:center!important; justify-content:center!important;
+ width:40px!important; min-width:40px!important; max-width:40px!important;
+ height:40px!important; min-height:40px!important; max-height:40px!important;
+ margin:0!important; padding:0!important; gap:0!important; border-radius:12px!important;
+ box-sizing:border-box!important; overflow:hidden!important; white-space:nowrap!important; flex:none!important;
+}
+body[data-workbench-shell] [data-slot="sidebar.footer.action"] button:not(.dwsf-foot button, .dwsf-footRail button, [data-cordis-panel] button, [role="dialog"] button, [role="menu"] button) > :first-child {
+ margin:0!important; flex:none!important;
+}
+body[data-workbench-shell] [data-slot="sidebar.footer.action"] button:not(.dwsf-foot button, .dwsf-footRail button, [data-cordis-panel] button, [role="dialog"] button, [role="menu"] button) > :not(:first-child) {
+ display:none!important;
+}
+/* Keep the original React entry and handlers; anchor its single row below search. */
+body[data-workbench-shell]:has(.dwsf-foot) [data-sidebar-workspace-header] {
+ anchor-name:--workbench-session-search; margin-bottom:28px;
+}
+body[data-workbench-shell] .dwsf-foot {
+ position:fixed; position-anchor:--workbench-session-search;
+ top:anchor(bottom); left:anchor(left); width:anchor-size(width); max-width:none;
+ height:28px; margin:0; padding:0; box-sizing:border-box; z-index:20;
+ display:flex; flex-direction:row; align-items:center; gap:2px;
+ background:var(--dsw-specific-sidebar-fill);
+}
+body[data-workbench-shell] .dwsf-footChips {
+ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:0;
+}
+body[data-workbench-shell] .dwsf-footChips::-webkit-scrollbar { display:none; }
+body[data-workbench-shell] .dwsf-footChip {
+ flex:none; height:28px; padding:0 3px; gap:3px;
+ color:var(--dsw-alias-label-primary);
+}
+body[data-workbench-shell] .dwsf-footChip:not(:has(.dwsf-footChipCount)) {
+ color:var(--dsw-alias-label-tertiary);
+}
+body[data-workbench-shell] .dwsf-footChip:not(:has(.dwsf-footChipCount))::after {
+ content:"0"; font-size:10px; color:var(--dsw-alias-label-caption);
+}
+body[data-workbench-shell] .dwsf-footChip + .dwsf-footChip::before {
+ content:"·"; color:var(--dsw-alias-label-caption); margin-right:1px;
+}
+body[data-workbench-shell] .dwsf-foot .dwsf-status { padding-left:0; }
+body[data-workbench-shell] .dwsf-foot .dwsf-statusButton { width:18px; height:22px; }
+body[data-workbench-shell] .dwsf-foot :is(.dwsf-pop,.dwsf-statusCard) {
+ position-anchor:--workbench-session-search;
+ top:calc(anchor(bottom) + 32px)!important; bottom:auto!important;
+}
+body[data-workbench-shell] [data-sidebar-collapsed] .dwsf-foot,
+body[data-workbench-page="app"] .dwsf-foot,
+body[data-workbench-shell] .dwsf-footRail { display:none!important; }
+/* Official sidebar.settings controls only (scoped to sidebar.settings so third-party _trigger classes are unaffected). */
+body[data-workbench-shell] [data-slot="sidebar.settings"] [class*="_triggerLabel"],
+body[data-workbench-shell] [data-slot="sidebar.settings"] [class*="_label"] {
+ display:none!important;
+}
+body[data-workbench-shell] [data-slot="sidebar.settings"] [class*="_triggerRow"] {
+ width:40px; flex-direction:column; align-items:center; gap:6px; margin:0;
+}
+body[data-workbench-shell] [data-slot="sidebar.settings"] [data-inset] {
+ margin-inline:0!important; width:40px; flex:none;
+}
+body[data-workbench-shell] [data-slot="sidebar.settings"] [class*="_notifications"] {
+ left:0; right:auto; width:min(260px, calc(var(--workbench-effective-sidebar-width, 280px) - 16px));
+ max-width:calc(var(--workbench-effective-sidebar-width, 280px) - 16px);
+}
+body[data-workbench-page="app"] [data-slot="sidebar.settings"] [class*="_notifications"],
+body[data-workbench-shell] [data-sidebar-collapsed] [data-slot="sidebar.settings"] [class*="_notifications"] {
+ display:none!important;
+}
 body[data-workbench-shell] [data-slot="sidebar.settings"] button[class*="_trigger"] {
- width:40px; min-width:40px; height:40px; padding:0; gap:0; justify-content:center; border-radius:12px;
+ width:40px!important; min-width:40px; height:40px!important; padding:0!important; border-inline:0!important;
+ gap:0; justify-content:center; border-radius:12px; flex:none;
+}
+body[data-workbench-shell] [data-slot="sidebar.settings"] [class*="_indicator"] {
+ display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px;
+ padding:0; gap:0; border-radius:10px;
+}
+body[data-workbench-shell] [data-slot="sidebar.settings"] [class*="_indicator"] > :not([class*="_icon"]) {
+ display:none!important;
 }
 /* Hide the entire conversation region immediately, including its compact icons and tab stops. */
+body[data-workbench-shell] [data-sidebar-collapsed] [data-slot="sidebar"] > [class*="_root"],
+body[data-workbench-page="app"] [data-slot="sidebar"] > [class*="_root"] {
+ width:56px!important; grid-template-columns:56px 0px;
+}
+body[data-workbench-shell] [data-sidebar-collapsed] [data-slot="sidebar"] > [class*="_root"]::before,
+body[data-workbench-page="app"] [data-slot="sidebar"] > [class*="_root"]::before { display:none; }
+body[data-workbench-shell] [data-sidebar-collapsed] [data-slot="sidebar"] [class*="_newSessionRow"],
 body[data-workbench-shell] [data-sidebar-collapsed] [data-slot="sidebar"] button[class*="_newSession"],
 body[data-workbench-shell] [data-sidebar-collapsed] [data-slot="sidebar"] [class*="_regionArea"],
-body[data-workbench-shell] [data-sidebar-collapsed] [data-slot="sidebar"] [class*="_brand"] { display:none; }
+body[data-workbench-shell] [data-sidebar-collapsed] [data-slot="sidebar"] [class*="_scrollFade"],
+body[data-workbench-shell] [data-sidebar-collapsed] [data-slot="sidebar"] [class*="_brand"] { display:none!important; }
+body[data-workbench-shell] [data-slot="sidebar"] [class*="_fading"] > * { opacity:1!important; transition:none!important; }
 body[data-workbench-shell] [data-sidebar-collapsed] [data-slot="sidebar"] [class*="_logoRow"] {
  grid-column:1; width:56px; height:64px; padding:0 10px; align-items:center;
 }
@@ -70,9 +208,8 @@ body[data-workbench-shell] .wbConversationToggle:hover { background:var(--dsw-al
 body[data-workbench-shell] :is(.wbConversationEntry,.wbConversationToggle):focus-visible { outline:2px solid var(--dsw-alias-link); outline-offset:2px; }
 body[data-workbench-shell] [data-conversation-header-leading] { margin-inline-start:-8px; }
 body[data-workbench-page="app"] [data-workbench-frame] { grid-template-columns:var(--workbench-app-columns)!important; }
-body[data-workbench-page="app"] [data-slot="sidebar"] > [class*="_root"] { width:56px!important; grid-template-columns:56px 0px; }
-body[data-workbench-page="app"] [data-slot="sidebar"] :is(button[class*="_newSession"],[class*="_regionArea"]),
-body[data-workbench-page="app"] [data-workbench-frame] > [data-side="sidebar"] { display:none; }
+body[data-workbench-page="app"] [data-slot="sidebar"] :is([class*="_newSessionRow"],button[class*="_newSession"],[class*="_regionArea"],[class*="_scrollFade"]),
+body[data-workbench-page="app"] [data-workbench-frame] > [data-side="sidebar"] { display:none!important; }
 
 /* macOS Desktop 0.2: keep the rail below the native 48px window-control band.
    No host state or inline widths are overwritten; removing the marker restores
@@ -95,10 +232,6 @@ body[data-workbench-native="darwin"] [data-slot="sidebar"] [class*="_topStrip"] 
 }
 body[data-workbench-native="darwin"] .wbConversationEntry { top:60px; -webkit-app-region:no-drag; }
 body[data-workbench-native="darwin"] .wbConversationHeading { top:70px; }
-body[data-workbench-native="darwin"] [data-slot="sidebar"] [class*="_footArea"] [class*="_label"] { display:none; }
-body[data-workbench-native="darwin"] [data-slot="sidebar"] [class*="_footArea"] [class*="_trigger"] {
- width:40px; min-width:40px; height:40px; padding:0; gap:0; justify-content:center;
-}
 body[data-workbench-native="darwin"] [data-sidebar-collapsed] [data-slot="sidebar"] > [class*="_root"] {
  width:56px!important; grid-template-columns:56px 0px;
 }
@@ -126,3 +259,54 @@ body[data-workbench-native="darwin"] .wbDesktopChrome .wbConversationToggle {
 html[data-fullscreen] body[data-workbench-native="darwin"] .wbDesktopChrome { width:84px; }
 html[data-fullscreen] body[data-workbench-native="darwin"] .wbDesktopChrome .wbConversationToggle { left:12px; }
 html[data-fullscreen] body[data-workbench-native="darwin"] [data-sidebar-collapsed][data-workbench-frame] { --dsh-frame-leading-clearance:28px; }
+
+/* Official Windows Desktop 0.2.2-rc.3. Preserve native caption chrome while
+   keeping the 56px application rail visible independently of conversations. */
+html[data-windows-titlebar]:has(body[data-workbench-native="win32"]) {
+  --dsh-windows-menu-start:48px!important;
+}
+body[data-workbench-native="win32"] {
+  --dsh-windows-menu-start:48px;
+}
+body[data-workbench-native="win32"] [data-workbench-frame] {
+  --dsh-windows-sidebar-width:var(--workbench-effective-sidebar-width,280px)!important;
+}
+body[data-workbench-native="win32"] [data-workbench-frame][data-sidebar-collapsed] {
+  grid-template-columns:var(--workbench-app-columns)!important;
+}
+body[data-workbench-native="win32"] [data-slot="sidebar"] > [class*="_root"] {
+  box-sizing:border-box; width:100%!important; padding:0!important;
+  grid-template-columns:56px minmax(0,1fr); grid-template-rows:64px auto minmax(0,1fr) auto;
+}
+body[data-workbench-native="win32"] [data-slot="sidebar"] [class*="_panelList"] {
+  display:flex!important; min-height:0; max-height:100%; overflow-y:auto; overflow-x:hidden;
+  opacity:1!important; animation:none!important;
+}
+body[data-workbench-native="win32"] [data-slot="sidebar"] [class*="_footArea"] {
+  display:flex!important; flex-direction:column; align-items:center; opacity:1!important; animation:none!important;
+}
+body[data-workbench-native="win32"] [data-slot="sidebar"] [class*="_logoRow"] {
+  height:64px!important; grid-column:1 / -1; grid-row:1; margin:0!important;
+}
+body[data-workbench-native="win32"] [data-slot="sidebar"] [class*="_logoRow"] button[class*="_toggle"] {
+  visibility:visible; width:28px; height:28px; -webkit-app-region:no-drag;
+}
+body[data-workbench-native="win32"] .wbConversationEntry {
+  top:calc(var(--dsh-windows-titlebar-height,40px) + 12px); -webkit-app-region:no-drag;
+}
+body[data-workbench-native="win32"] .wbConversationHeading {
+  top:calc(var(--dsh-windows-titlebar-height,40px) + 22px);
+}
+body[data-workbench-native="win32"] [data-sidebar-collapsed] [data-slot="sidebar"] > [class*="_root"],
+body[data-workbench-native="win32"][data-workbench-page="app"] [data-slot="sidebar"] > [class*="_root"] {
+  width:56px!important; grid-template-columns:56px 0px;
+}
+body[data-workbench-native="win32"] [data-slot="sidebar"] [class*="_newSessionRow"] {
+  margin:0 12px 12px!important;
+}
+body[data-workbench-native="win32"] [data-slot="sidebar"] button[class*="_newSession"] {
+  position:relative; left:auto; top:auto; box-sizing:border-box; margin:0!important;
+}
+body[data-workbench-native="win32"] [data-slot="sidebar"] [class*="_panelRow"] {
+  width:40px; height:40px; min-height:40px; padding:0; margin:0;
+}
