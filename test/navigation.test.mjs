@@ -90,6 +90,8 @@ test('macOS application header also opens a previously collapsed conversation li
  assert.equal(h.ctx.layout.panelInfo.getSnapshot().activePanelId,null);assert.equal(h.toggles,1)
  h.dispose()
 })
-test('Windows keeps the native caption-row opt-out until it is separately verified',()=>{
- const h=harness('win32');assert.equal(h.registrations.size,0);assert.equal(h.callbacks.size,0);assert.equal(h.attributes.has('data-workbench-native'),false);h.dispose()
+test('Windows registers the rail and releases frame state on unload',()=>{
+ const h=harness('win32');assert.ok(h.registrations.size>0);assert.ok(h.callbacks.size>0)
+ h.ctx.layout.selectPanel('plugins');assert.equal(h.attributes.get('workbenchPage'),'app')
+ h.dispose();assert.equal(h.callbacks.size,0);assert.equal(h.styles.size,0);assert.equal(h.attributes.has('data-workbench-native'),false)
 })

@@ -4,8 +4,7 @@ import { FishLogo, IconPanelLeftOutlineRegular, Tooltip } from '@deepseek-ai/dsh
 export const inject = ['slots', 'locale', 'layout']
 
 export function apply(ctx) {
-  // Windows keeps its native caption-row contract until separately verified.
-  if (document.documentElement.hasAttribute('data-windows-titlebar')) return
+  const nativeWindows = document.documentElement.hasAttribute('data-windows-titlebar')
   const nativeMac = document.documentElement.dataset.platform === 'darwin'
   const listeners = new Set()
   let collapsed = true
@@ -21,8 +20,9 @@ export function apply(ctx) {
 
   ctx.effect(() => {
     document.body.setAttribute('data-workbench-shell', '1.11.4')
-    if (nativeMac) document.body.setAttribute('data-workbench-native', 'darwin')
-    const frames = new Set(), titles = new Map()
+    if (nativeMac || nativeWindows) document.body.setAttribute('data-workbench-native', nativeWindows ? 'win32' : 'darwin')
+    const frames = new Set(), titles = new Map(), wheelTargets = new Set()
+    const stopPanelWheel = event => { event.stopPropagation() }
     const sync = () => {
       const app = ctx.layout.panelInfo.getSnapshot().activePanelId !== null
       const page = app ? 'app' : 'conversation'
@@ -36,6 +36,9 @@ export function apply(ctx) {
         const columns = frame.style.gridTemplateColumns.replace(/^\d+(?:\.\d+)?px(?=\s)/, '56px')
         if (frame.style.getPropertyValue('--workbench-app-columns') !== columns) frame.style.setProperty('--workbench-app-columns', columns)
         if (!frame.hasAttribute('data-workbench-frame')) frame.setAttribute('data-workbench-frame', '')
+        const first = frame.style.gridTemplateColumns.match(/^(\d+(?:\.\d+)?)px(?=\s)/)?.[1]
+        const effective = app || frame.hasAttribute('data-sidebar-collapsed') ? '56px' : `${first ?? 280}px`
+        if (frame.style.getPropertyValue('--workbench-effective-sidebar-width') !== effective) frame.style.setProperty('--workbench-effective-sidebar-width', effective)
         const next = frame.hasAttribute('data-sidebar-collapsed')
         if (next !== collapsed) { collapsed = next; for (const listener of listeners) listener() }
       }
@@ -47,6 +50,19 @@ export function apply(ctx) {
         titles.set(button, label)
         if (button.title !== label) button.title = label
       }
+      // rc.3 binds scrollHandoff wheel handling on _scrollArea (ancestor of _panelList).
+      // Stop bubbling on _panelList without preventing default so the rail keeps native wheel scrolling.
+      for (const panelList of document.querySelectorAll('[data-slot="sidebar"] [class*="_panelList"]')) {
+        if (wheelTargets.has(panelList)) continue
+        panelList.addEventListener('wheel', stopPanelWheel, { passive: true })
+        wheelTargets.add(panelList)
+      }
+      for (const panelList of wheelTargets) {
+        if (panelList.isConnected === false) {
+          panelList.removeEventListener('wheel', stopPanelWheel)
+          wheelTargets.delete(panelList)
+        }
+      }
     }
     sync()
     const unsubscribe = ctx.layout.panelInfo.subscribe(sync)
@@ -56,9 +72,11 @@ export function apply(ctx) {
       unsubscribe(); observer.disconnect(); listeners.clear()
       document.body.removeAttribute('data-workbench-page')
       document.body.removeAttribute('data-workbench-shell')
-      if (nativeMac) document.body.removeAttribute('data-workbench-native')
-      for (const frame of frames) { frame.removeAttribute('data-workbench-frame'); frame.style.removeProperty('--workbench-app-columns') }
+      if (nativeMac || nativeWindows) document.body.removeAttribute('data-workbench-native')
+      for (const frame of frames) { frame.removeAttribute('data-workbench-frame'); frame.style.removeProperty('--workbench-app-columns'); frame.style.removeProperty('--workbench-effective-sidebar-width') }
       for (const [button, title] of titles) if (button.title === title) button.removeAttribute('title')
+      for (const panelList of wheelTargets) panelList.removeEventListener('wheel', stopPanelWheel)
+      wheelTargets.clear()
     }
   })
 
